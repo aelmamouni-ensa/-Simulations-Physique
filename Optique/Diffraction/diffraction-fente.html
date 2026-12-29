@@ -1,1 +1,71 @@
-
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffraction par une fente</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  text-align: center;
+  padding: 15px;
+}
+canvas {
+  width: 100%;
+  max-width: 800px;
+  background: black;
+  border-radius: 8px;
+}
+input {
+  width: 80%;
+  max-width: 500px;
+}
+</style>
+</head>
+<body>
+<h1>Diffraction par une fente</h1>
+<p>Largeur de la fente :
+<span id="av"></span> µm</p>
+<input id="a" type="range" min="20" max="200" value="80">
+<p>Longueur d'onde :
+<span id="lv"></span> nm</p>
+<input id="l" type="range" min="400" max="700" value="550">
+<p>Figure de diffraction à 1 m</p>
+<canvas id="c" width="800" height="300"></canvas>
+<script>
+function draw() {
+  const a = Number(document.getElementById("a").value);
+  const l = Number(document.getElementById("l").value);
+  document.getElementById("av").textContent = a;
+  document.getElementById("lv").textContent = l;
+  const ctx = document.getElementById("c").getContext("2d");
+  ctx.fillStyle = "black";
+  ctx.fillRect(0,0,800,300);
+  function intensity(x) {
+    let X = (x-400)*0.0001;
+    let u = Math.PI*a*1000*Math.sin(Math.atan(X))/l;
+    return u===0 ? 1 : Math.pow(Math.sin(u)/u,2);
+  }
+  for(let x=0;x<800;x++){
+    let I = intensity(x);
+    ctx.fillStyle = "rgba(255,255,255,"+I+")";
+    ctx.fillRect(x,0,1,140);
+  }
+  ctx.beginPath();
+  ctx.strokeStyle = "cyan";
+  ctx.lineWidth = 2;
+  for(let x=0;x<800;x++){
+    let y = 290-140*intensity(x);
+    if(x===0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+document.querySelectorAll("input").forEach(
+  e=>e.addEventListener("input",draw)
+);
+draw();
+</script>
+</body>
+</html>
