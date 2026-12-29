@@ -1,71 +1,16 @@
 <!DOCTYPE html>
-<html lang="fr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diffraction par une fente</title>
-<style>
-body {
-  font-family: Arial, sans-serif;
-  background: #eef2f7;
-  text-align: center;
-  padding: 15px;
-}
-canvas {
-  width: 100%;
-  max-width: 800px;
-  background: black;
-  border-radius: 8px;
-}
-input {
-  width: 80%;
-  max-width: 500px;
-}
-</style>
-</head>
-<body>
-<h1>Diffraction par une fente</h1>
-<p>Largeur de la fente :
-<span id="av"></span> µm</p>
-<input id="a" type="range" min="20" max="200" value="80">
-<p>Longueur d'onde :
-<span id="lv"></span> nm</p>
-<input id="l" type="range" min="400" max="700" value="550">
-<p>Figure de diffraction à 1 m</p>
-<canvas id="c" width="800" height="300"></canvas>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diffraction | Module 232</title><style>
+*{box-sizing:border-box}body{margin:0;background:#081322;color:#e2e8f0;font:16px system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:20px}header,footer{text-align:center;padding:20px}h1{font-size:clamp(24px,5vw,38px);margin:12px 0}h2{font-size:18px;color:#7dd3fc}small,.muted{color:#a6bed5}section{background:#11233b;border:1px solid #29435e;border-radius:16px;padding:18px;margin:14px 0} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}label{display:block;margin:12px 0}output{float:right;color:#67e8f9;font-weight:bold}input{width:100%;accent-color:#22d3ee}canvas,svg{width:100%;height:auto;display:block}button{background:#164e63;color:white;border:1px solid #67e8f9;border-radius:8px;padding:12px;font:inherit;cursor:pointer}.metric{font-size:27px;color:#67e8f9;font-weight:bold}footer{border-top:1px solid #29435e;color:#7dd3fc}p{line-height:1.6}</style></head><body><main>
+<header><small>ÉCOLE NATIONALE DES SCIENCES APPLIQUÉES</small><h1>Laboratoire virtuel de physique</h1><strong style="color:#67e8f9">MODULE 232 — AP2 — ENSA</strong><p>Optique ondulatoire · Diffraction de Fraunhofer</p></header>
+<section><h2>01 — Montage optique</h2><svg viewBox="0 0 640 180" role="img" aria-label="Schéma laser, fente et écran"><rect x="20" y="65" width="90" height="40" rx="8" fill="#34506c"/><text x="65" y="90" fill="white" text-anchor="middle">LASER</text><path id="beam" d="M110 85 H250" stroke-width="4"/><path id="fan" opacity=".22"/><path id="rays" fill="none" stroke-width="2"/><rect id="top" x="250" y="15" width="9" fill="#b5c9dc"/><rect id="bottom" x="250" width="9" fill="#b5c9dc"/><rect x="590" y="12" width="12" height="146" rx="3" fill="#b5c9dc"/><g fill="#cbd5e1" font-size="14" text-anchor="middle"><text x="254" y="12">Fente</text><text x="596" y="175">Écran</text><text id="dist" x="425" y="168"/></g><path d="M259 150 H590" stroke="#7892ad" stroke-dasharray="5 4"/></svg><small>Schéma de principe, non à l’échelle.</small></section>
+<section><h2>02 — Paramètres expérimentaux</h2><div class="grid"><div><label for="l">Longueur d’onde λ <output id="lv"></output></label><input id="l" type="range" min="400" max="700" value="550"></div><div><label for="a">Largeur de la fente a <output id="av"></output></label><input id="a" type="range" min="30" max="300" value="100"></div><div><label for="d">Distance D <output id="dv"></output></label><input id="d" type="range" min="0.5" max="3" step="0.1" value="1"></div></div><button id="reset">Réinitialiser</button></section>
+<section><h2>03 — Figure de diffraction</h2><canvas id="screen" width="900" height="120" aria-label="Franges de diffraction"></canvas><small>Couleur spectrale indicative ; luminosité rehaussée pour visualiser les franges secondaires.</small><h2>04 — Intensité normalisée I/I₀</h2><canvas id="graph" width="900" height="340" aria-label="Courbe d’intensité en fonction de la position"></canvas></section>
+<section><h2>05 — Résultats numériques</h2><div class="grid"><div>Largeur de la tache centrale<div class="metric" id="width"></div></div><div>Angle du premier minimum<div class="metric" id="angle"></div></div></div><p>I/I₀ = (sin u / u)², avec u = πa sin θ / λ et θ = arctan(x/D).</p><p>θ₁ = arcsin(λ/a) ; L = 2D tan θ₁ ≈ 2λD/a.</p><p class="muted">Modèle de Fraunhofer : observation en champ lointain ou dans le plan focal d’une lentille. Une fente plus étroite produit une tache centrale plus large.</p></section>
+<footer><strong>© Prof. EL MAMOUNI</strong><p>ENSA — Année universitaire <span id="year"></span></p><small>Simulations numériques interactives · Module 232</small></footer></main>
 <script>
-function draw() {
-  const a = Number(document.getElementById("a").value);
-  const l = Number(document.getElementById("l").value);
-  document.getElementById("av").textContent = a;
-  document.getElementById("lv").textContent = l;
-  const ctx = document.getElementById("c").getContext("2d");
-  ctx.fillStyle = "black";
-  ctx.fillRect(0,0,800,300);
-  function intensity(x) {
-    let X = (x-400)*0.0001;
-    let u = Math.PI*a*1000*Math.sin(Math.atan(X))/l;
-    return u===0 ? 1 : Math.pow(Math.sin(u)/u,2);
-  }
-  for(let x=0;x<800;x++){
-    let I = intensity(x);
-    ctx.fillStyle = "rgba(255,255,255,"+I+")";
-    ctx.fillRect(x,0,1,140);
-  }
-  ctx.beginPath();
-  ctx.strokeStyle = "cyan";
-  ctx.lineWidth = 2;
-  for(let x=0;x<800;x++){
-    let y = 290-140*intensity(x);
-    if(x===0) ctx.moveTo(x,y);
-    else ctx.lineTo(x,y);
-  }
-  ctx.stroke();
-}
-document.querySelectorAll("input").forEach(
-  e=>e.addEventListener("input",draw)
-);
-draw();
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);const now=new Date(),y=now.getFullYear()-(now.getMonth()<8?1:0);$('year').textContent=y+'–'+(y+1);
+function rgb(w){let r=0,g=0,b=0;if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else r=1;return [r,g,b].map(v=>Math.round(255*Math.pow(v,.8)))}
+function draw(){const l=+$('l').value,a=+$('a').value,d=+$('d').value;const lam=l*1e-9,ap=a*1e-6,t=Math.asin(lam/ap),L=2*d*Math.tan(t)*1000;const col=rgb(l),color='rgb('+col.join(',')+')';$('lv').textContent=l+' nm';$('av').textContent=a+' µm';$('dv').textContent=d.toFixed(1)+' m';$('width').textContent=L.toFixed(2)+' mm';$('angle').textContent=(t*180/Math.PI).toFixed(3)+'°';$('dist').textContent='D = '+d.toFixed(1)+' m';$('beam').setAttribute('stroke',color);let gap=4+a/20; $('top').setAttribute('height',70-gap);$('bottom').setAttribute('y',85+gap);$('bottom').setAttribute('height',65-gap);let spread=Math.min(68,12+L*1.2);$('fan').setAttribute('d',`M259 85 L590 ${85-spread} L590 ${85+spread} Z`);$('fan').setAttribute('fill',color);$('rays').setAttribute('d',`M259 85 L590 ${85-spread} M259 85 H590 M259 85 L590 ${85+spread}`);$('rays').setAttribute('stroke',color);
+const range=Math.max(30,Math.ceil(L*1.5/10)*10);function I(mm){const u=Math.PI*ap*Math.sin(Math.atan(mm/1000/d))/lam;return Math.abs(u)<1e-9?1:(Math.sin(u)/u)**2}let s=$('screen').getContext('2d');s.fillStyle='#000';s.fillRect(0,0,900,120);for(let i=0;i<900;i++){s.fillStyle='rgba('+col.join(',')+','+Math.pow(I((i/899*2-1)*range),.55)+')';s.fillRect(i,0,1,120)}let g=$('graph').getContext('2d');g.clearRect(0,0,900,340);g.font='17px system-ui';g.fillStyle='#b5c9dc';g.strokeStyle='#29435e';for(let j=0;j<=4;j++){let yy=285-j*62.5;g.beginPath();g.moveTo(65,yy);g.lineTo(875,yy);g.stroke();g.fillText((j/4).toFixed(2),8,yy+5)}for(let j=0;j<=6;j++){let xx=65+j*135;g.beginPath();g.moveTo(xx,35);g.lineTo(xx,285);g.stroke();g.textAlign='center';g.fillText(((j/3-1)*range).toFixed(0),xx,310)}g.textAlign='left';g.fillText('I/I₀',8,22);g.fillText('x (mm)',810,335);g.strokeStyle=color;g.lineWidth=3;g.beginPath();for(let i=0;i<=810;i++){let yy=285-250*I((i/810*2-1)*range);if(i===0)g.moveTo(65+i,yy);else g.lineTo(65+i,yy)}g.stroke()}
+for(const id of ['l','a','d'])$(id).addEventListener('input',draw);$('reset').onclick=()=>{$('l').value=550;$('a').value=100;$('d').value=1;draw()};draw();
+</script></body></html>
